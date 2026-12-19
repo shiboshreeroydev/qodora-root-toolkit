@@ -95,7 +95,13 @@ public class MainActivity extends Activity {
             "com.huawei.android.launcher", "com.transsion.hilauncher",
             "com.android.inputmethod.latin", "com.google.android.inputmethod.latin",
             "com.samsung.android.honeyboard",
-            "com.topjohnwu.magisk", "com.qodora.roottoolkit"
+            "com.coloros.launcher", "com.bbk.launcher2", "com.hihonor.android.launcher",
+            "com.motorola.launcher3", "com.motorola.launcher", "com.nothing.launcher",
+            "com.sonymobile.home", "com.asus.launcher", "com.tct.launcher",
+            "com.realme.launcher", "com.oppo.launcher", "com.vivo.launcher",
+            "com.touchtype.swiftkey", "com.baidu.input", "com.iflytek.inputmethod",
+            "com.topjohnwu.magisk", "me.weishu.kernelsu", "me.bmax.apatch",
+            "com.qodora.roottoolkit"
         };
         Collections.addAll(CRITICAL, c);
     }
@@ -134,7 +140,7 @@ public class MainActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         TextView title = tv("Qodora Root Toolkit", 21, TEXT, true);
-        TextView sub = tv("Root utility for your own already-rooted phone", 12, MUTED, false);
+        TextView sub = tv("v1.1.0 - Universal Phone Support (Android 8.0+)", 12, MUTED, false);
         titles.addView(title);
         titles.addView(sub);
         header.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -150,7 +156,7 @@ public class MainActivity extends Activity {
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setPadding(dp(10), dp(4), dp(10), dp(10));
-        String[] names = {"Dashboard", "Root Check", "Terminal", "Apps", "System Tools", "About"};
+        String[] names = {"Dashboard", "Root Check", "Terminal", "Apps", "System Tools", "Phone Support", "About"};
         for (final String n : names) {
             Button b = new Button(this);
             b.setText(n);
@@ -196,7 +202,7 @@ public class MainActivity extends Activity {
 
     private void showTab(String name) {
         currentTab = name;
-        String[] names = {"Dashboard", "Root Check", "Terminal", "Apps", "System Tools", "About"};
+        String[] names = {"Dashboard", "Root Check", "Terminal", "Apps", "System Tools", "Phone Support", "About"};
         for (int i = 0; i < tabButtons.size(); i++) {
             boolean sel = names[i].equals(name);
             Button b = tabButtons.get(i);
@@ -210,6 +216,7 @@ public class MainActivity extends Activity {
             case "Terminal": v = buildTerminal(); break;
             case "Apps": v = buildApps(); break;
             case "System Tools": v = buildTools(); break;
+            case "Phone Support": v = buildPhoneSupport(); break;
             case "About": v = buildAbout(); break;
             default: v = buildDashboard(); break;
         }
@@ -921,6 +928,7 @@ public class MainActivity extends Activity {
 
     private void extractApk(final AppItem a) {
         if (a.sourceDir == null) { toast("APK path not found"); return; }
+        requestLegacyStorageIfNeeded();
         String fileName = a.pkg + "-" + a.version + ".apk";
         toast("Extracting APK...");
         new Thread(() -> {
@@ -950,29 +958,69 @@ public class MainActivity extends Activity {
 
     private interface StreamWriter { void write(OutputStream out) throws Exception; }
 
-    /** Saves into Download/QodoraRootToolkit/ via MediaStore (Android 10+) or file (older). */
+    /**
+     * Android 8-9 (API 26-28) needs the runtime storage permission to write to
+     * public Download/. Ask for it (no-op on Android 10+, where MediaStore
+     * Downloads needs no permission). If denied, saveToDownloads falls back to
+     * the app-specific external folder, which needs no permission on any brand.
+     */
+    private void requestLegacyStorageIfNeeded() {
+        if (Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+            try {
+                requestPermissions(new String[]{
+                        android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1001);
+            } catch (Exception ignored) { }
+        }
+    }
+
+    /**
+     * Saves into Download/QodoraRootToolkit/.
+     * Android 10+ (API 29+): MediaStore.Downloads (guarded - that API does not
+     * exist on Android 8/9, so it is only touched inside the SDK>=29 branch).
+     * Android 8/9: public Download/ if the storage permission was granted,
+     * otherwise the app-specific external folder (no permission needed).
+     * Any MediaStore/OEM failure also falls back to the app-specific folder,
+     * so export works on every brand (incl. Huawei/Honor without GMS).
+     */
     private String saveToDownloads(String fileName, String mime, StreamWriter writer) throws Exception {
         if (Build.VERSION.SDK_INT >= 29) {
-            ContentValues cv = new ContentValues();
-            cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
-            cv.put(MediaStore.Downloads.MIME_TYPE, mime);
-            cv.put(MediaStore.Downloads.RELATIVE_PATH,
-                    Environment.DIRECTORY_DOWNLOADS + "/QodoraRootToolkit");
-            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-            if (uri == null) throw new Exception("MediaStore insert failed");
-            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                if (out == null) throw new Exception("Cannot open output stream");
-                writer.write(out);
+            try {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+                cv.put(MediaStore.Downloads.RELATIVE_PATH,
+                        Environment.DIRECTORY_DOWNLOADS + "/QodoraRootToolkit");
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri == null) throw new Exception("MediaStore insert failed");
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) throw new Exception("Cannot open output stream");
+                    writer.write(out);
+                }
+                return "Download/QodoraRootToolkit/" + fileName;
+            } catch (Exception mediaStoreFailed) {
+                // Fall through to app-specific storage below.
             }
-            return "Download/QodoraRootToolkit/" + fileName;
-        } else {
+        } else if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED) {
             File dir = new File(Environment.getExternalStoragePublicDirectory(
                     Environment.DIRECTORY_DOWNLOADS), "QodoraRootToolkit");
-            if (!dir.exists() && !dir.mkdirs()) throw new Exception("Cannot create " + dir);
-            File f = new File(dir, fileName);
-            try (OutputStream out = new FileOutputStream(f)) { writer.write(out); }
-            return f.getAbsolutePath();
+            if (dir.exists() || dir.mkdirs()) {
+                File f = new File(dir, fileName);
+                try (OutputStream out = new FileOutputStream(f)) { writer.write(out); }
+                return f.getAbsolutePath();
+            }
+            // Fall through to app-specific storage below.
         }
+        File base = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (base == null) base = getFilesDir();
+        File dir = new File(base, "QodoraRootToolkit");
+        if (!dir.exists() && !dir.mkdirs()) throw new Exception("Cannot create " + dir);
+        File f = new File(dir, fileName);
+        try (OutputStream out = new FileOutputStream(f)) { writer.write(out); }
+        return f.getAbsolutePath()
+                + "  (app folder - grant storage permission on Android 8/9 for public Download/)";
     }
 
     // ---------- System Tools ----------
@@ -1043,10 +1091,11 @@ public class MainActivity extends Activity {
     }
 
     private void exportReport() {
+        requestLegacyStorageIfNeeded();
         toast("Building report...");
         new Thread(() -> {
             StringBuilder sb = new StringBuilder();
-            sb.append("Qodora Root Toolkit - Device + Root Report\n");
+            sb.append("Qodora Root Toolkit v1.1.0 - Device + Root Report\n");
             sb.append("Generated: ").append(new SimpleDateFormat(
                     "yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())).append('\n');
             sb.append("Developed by Shiboshree Roy, Qodora Software Solution Service Ltd.\n");
@@ -1084,6 +1133,110 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+
+    // ---------- Phone Support (v1.1.0 Universal Phone Support) ----------
+
+    private View buildPhoneSupport() {
+        LinearLayout inner = new LinearLayout(this);
+
+        // This device verdict
+        LinearLayout c1 = card();
+        c1.addView(tv("This phone", 17, ACCENT, true));
+        StringBuilder abi = new StringBuilder();
+        for (String a : Build.SUPPORTED_ABIS) { if (abi.length() > 0) abi.append(", "); abi.append(a); }
+        boolean supported = Build.VERSION.SDK_INT >= 26;
+        boolean gms = packageInstalled("com.google.android.gms");
+        TextView verdict = tv(supported ? "SUPPORTED" : "NOT SUPPORTED",
+                20, supported ? GREEN : DANGER, true);
+        verdict.setPadding(0, dp(6), 0, dp(4));
+        c1.addView(verdict);
+        c1.addView(mono(
+                "Brand        : " + Build.BRAND + "\n"
+                + "Manufacturer : " + Build.MANUFACTURER + "\n"
+                + "Model        : " + Build.MODEL + "\n"
+                + "Device       : " + Build.DEVICE + "\n"
+                + "Android      : " + Build.VERSION.RELEASE + "  (API " + Build.VERSION.SDK_INT + ")\n"
+                + "CPU ABI      : " + abi + "\n"
+                + "Google Play Services: " + (gms ? "present" : "not present")
+                + " (not required by this app)\n"
+                + "Root state   : " + rootState));
+        c1.addView(tv("Non-root features (device info, root check, app list, shell terminal, "
+                + "APK extract, report) work on every supported phone. Full root features "
+                + "additionally need this phone to be already rooted (e.g. Magisk) and your "
+                + "grant at the su prompt - on any brand. This app does not root any phone.",
+                13, MUTED, false));
+        inner.addView(c1);
+
+        // Universal rules
+        LinearLayout c2 = card();
+        c2.addView(tv("Universal support rules", 17, ACCENT, true));
+        c2.addView(tv(
+                "- Android 8.0 (API 26) or newer - all brands, all models.\n"
+                + "- ARM64, ARM32 and x86/x86_64: this APK contains no native (.so) code, "
+                + "so one APK fits every CPU (Snapdragon, MediaTek, Exynos, Tensor, Kirin, Unisoc).\n"
+                + "- No Google Play Services dependency: sideloads and runs on Huawei/Honor "
+                + "and other no-GMS phones.\n"
+                + "- Apple iPhone / iOS is NOT supported. An APK is Android-only and cannot "
+                + "run on iPhone 11-17 or any iOS device. There is no iOS version of this app.",
+                13.5f, TEXT, false));
+        inner.addView(c2);
+
+        // Supported brands
+        LinearLayout c3 = card();
+        c3.addView(tv("Supported Android brands & example models", 17, ACCENT, true));
+        c3.addView(tv("Examples only - any other Android 8.0+ model from these or other "
+                + "brands is equally supported.", 12.5f, MUTED, false));
+        TextView brands = mono(
+                "Samsung   : Galaxy S24, S25, A15, A55, M15, Z Fold 6\n"
+                + "Xiaomi    : Redmi Note 13, Note 14, Xiaomi 14, 15\n"
+                + "Redmi     : 9A, 10, 12, 13C, Note 12, Note 13\n"
+                + "OPPO      : A18, A38, A58, Reno 11, Reno 12\n"
+                + "Vivo      : Y17s, Y27, Y28, V30, V40\n"
+                + "Realme    : C53, C55, C67, 11 Pro, 12 Pro\n"
+                + "OnePlus   : Nord CE 3, Nord 4, 12, 13\n"
+                + "Google    : Pixel 6, 7, 8, 9, 10\n"
+                + "Huawei    : P30, P40, Pura 70, Nova 12\n"
+                + "Motorola  : G54, G84, Edge 50\n"
+                + "Nokia     : G42, G60, C32\n"
+                + "Tecno     : Spark 20, Spark 30, Camon 30, Phantom\n"
+                + "Infinix   : Hot 40, Hot 50, Note 40, Zero 40\n"
+                + "Honor     : X7b, X9b, 200, Magic 6\n"
+                + "Sony      : Xperia 1, 5, 10\n"
+                + "ASUS      : ROG Phone, Zenfone\n"
+                + "Nothing   : Phone (1), Phone (2), Phone (3)\n"
+                + "Apple     : iPhone 11-17 - NOT SUPPORTED (iOS, APK cannot run)");
+        brands.setPadding(0, dp(8), 0, 0);
+        c3.addView(brands);
+        inner.addView(c3);
+
+        // Brand-specific honest notes (no rooting instructions)
+        LinearLayout c4 = card();
+        c4.addView(tv("Brand notes (honest limits)", 17, ACCENT, true));
+        c4.addView(tv(
+                "Samsung: rooting trips the Knox warranty bit permanently; Knox/secure-folder "
+                + "and some banking features may stop working, and warranty may be refused.\n\n"
+                + "Xiaomi / Redmi / POCO: bootloader unlocking is account- and wait-based and "
+                + "HyperOS-era rules are stricter; availability varies by model/region.\n\n"
+                + "OPPO / Realme / OnePlus: official bootloader unlock and root availability "
+                + "vary a lot by model, region and carrier; some models cannot be unlocked.\n\n"
+                + "Vivo / iQOO: many models have no official bootloader unlock, so root may "
+                + "simply be unavailable - non-root features still work.\n\n"
+                + "Huawei / Honor: newer Huawei models generally have no official bootloader "
+                + "unlock. Many Huawei phones ship without Google Play Services - this app "
+                + "needs none and sideloads fine.\n\n"
+                + "Google Pixel: generally the most open Magisk ecosystem, but root is still "
+                + "entirely at your own risk.\n\n"
+                + "Motorola / Nokia / Sony / ASUS / Nothing / Tecno / Infinix: unlock/root "
+                + "availability varies by exact model and carrier. Chipset brand does not "
+                + "affect this APK (no native code).\n\n"
+                + "Carrier-locked or company-managed (MDM) phones may block sideloading or "
+                + "root regardless of brand. Root features depend on the root already present "
+                + "on the phone, not on this list.",
+                13, TEXT, false));
+        inner.addView(c4);
+        return scrollOf(inner);
+    }
+
     // ---------- About ----------
 
     private View buildAbout() {
@@ -1091,7 +1244,7 @@ public class MainActivity extends Activity {
         LinearLayout c = card();
         c.addView(tv("About", 17, ACCENT, true));
         TextView body = tv(
-                "Qodora Root Toolkit v1.0.0\n"
+                "Qodora Root Toolkit v1.1.0 - Universal Phone Support\n"
                 + "Developed by Shiboshree Roy\n"
                 + "Qodora Software Solution Service Ltd.\n\n"
                 + "WHAT THIS APP IS\n"
@@ -1114,6 +1267,14 @@ public class MainActivity extends Activity {
                 + "break Android. Back up first; you use root at your own risk.\n"
                 + "- Debug-signed build: Android will ask to allow install from unknown sources "
                 + "and may show a Play Protect prompt. That is expected for a sideloaded APK.\n\n"
+                + "UNIVERSAL PHONE SUPPORT (v1.1.0)\n"
+                + "Runs on Android 8.0+ phones of all brands - Samsung, Xiaomi/Redmi, OPPO, "
+                + "Vivo, Realme, OnePlus, Google Pixel, Huawei, Motorola, Nokia, Tecno, "
+                + "Infinix, Honor, Sony, ASUS, Nothing and more. ARM64 / ARM32 / x86, "
+                + "no Google Play Services needed (works sideloaded on Huawei/Honor). "
+                + "See the Phone Support tab for the full list.\n"
+                + "Apple iPhone / iOS is NOT supported: an APK is Android-only and cannot "
+                + "run on iOS.\n\n"
                 + "Package: com.qodora.roottoolkit\n"
                 + "Min Android: 8.0 (API 26)  -  Target: Android 14 (API 34)",
                 13.5f, TEXT, false);
