@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         TextView title = tv("Qodora Root Toolkit", 21, TEXT, true);
-        TextView sub = tv("v1.1.0 - Universal Phone Support (Android 8.0+)", 12, MUTED, false);
+        TextView sub = tv("v1.1.1 - Universal Phone Support (Android 8.0+)", 12, MUTED, false);
         titles.addView(title);
         titles.addView(sub);
         header.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1095,7 +1095,7 @@ public class MainActivity extends Activity {
         toast("Building report...");
         new Thread(() -> {
             StringBuilder sb = new StringBuilder();
-            sb.append("Qodora Root Toolkit v1.1.0 - Device + Root Report\n");
+            sb.append("Qodora Root Toolkit v1.1.1 - Device + Root Report\n");
             sb.append("Generated: ").append(new SimpleDateFormat(
                     "yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())).append('\n');
             sb.append("Developed by Shiboshree Roy, Qodora Software Solution Service Ltd.\n");
@@ -1244,7 +1244,7 @@ public class MainActivity extends Activity {
         LinearLayout c = card();
         c.addView(tv("About", 17, ACCENT, true));
         TextView body = tv(
-                "Qodora Root Toolkit v1.1.0 - Universal Phone Support\n"
+                "Qodora Root Toolkit v1.1.1 - Universal Phone Support\n"
                 + "Developed by Shiboshree Roy\n"
                 + "Qodora Software Solution Service Ltd.\n\n"
                 + "WHAT THIS APP IS\n"
