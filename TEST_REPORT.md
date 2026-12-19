@@ -101,6 +101,7 @@ quoting commercially. Root note applies to **every** Android row: non-root
 features work as-is; root features need the phone already rooted + grant.
 
 ### Samsung — install-compatible 6/6
+
 | Model | Launch Android (API) | Verdict |
 |---|---|---|
 | Galaxy S24 | 14 (34) | ✅ INSTALL-COMPATIBLE |
@@ -109,132 +110,200 @@ features work as-is; root features need the phone already rooted + grant.
 | Galaxy A55 | 14 (34) | ✅ INSTALL-COMPATIBLE |
 | Galaxy M15 | 14 (34) | ✅ INSTALL-COMPATIBLE |
 | Galaxy Z Fold 6 | 14 (34) | ✅ INSTALL-COMPATIBLE (any-density/xlarge screens declared) |
+
 Root caveat: rooting trips Knox warranty bit permanently; Secure Folder/Knox
 features lost. Carrier-locked variants may block bootloader unlock.
 
 ### Xiaomi — 4/4
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Redmi Note 13 | 13 (33) | ✅ |
 | Redmi Note 14 | 14 (34) | ✅ |
 | Xiaomi 14 | 14 (34) | ✅ |
 | Xiaomi 15 | 15 (35) | ✅ |
+
 Root caveat: bootloader unlock requires Xiaomi account + waiting period;
 HyperOS rules vary by region.
 
 ### Redmi — 6/6
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Redmi 9A | 10 (29) | ✅ |
 | Redmi 10 | 11 (30) | ✅ |
 | Redmi 12 | 13 (33) | ✅ |
 | Redmi 13C | 13 (33) | ✅ |
 | Redmi Note 12 | 12 (31) | ✅ |
 | Redmi Note 13 | 13 (33) | ✅ (also listed under Xiaomi) |
+
 Root caveat: same Xiaomi unlock wait.
 
 ### OPPO — 5/5
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | A18 | 13 (33) | ✅ |
 | A38 | 13 (33) | ✅ |
 | A58 | 13 (33) | ✅ |
 | Reno 11 | 14 (34) | ✅ |
 | Reno 12 | 14 (34) | ✅ |
+
 Root caveat: bootloader unlock availability varies by model/region; many
 budget OPPO models cannot be officially unlocked (app still installs; root
 features simply stay unavailable).
 
 ### Vivo — 5/5
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Y17s | 13 (33) | ✅ |
 | Y27 | 13 (33) | ✅ |
 | Y28 | 14 (34) | ✅ |
 | V30 | 14 (34) | ✅ |
 | V40 | 14 (34) | ✅ |
+
 Root caveat: Vivo generally does not offer official bootloader unlock;
 root features may be unavailable — non-root features unaffected.
 
 ### Realme — 5/5
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | C53 | 13 (33) | ✅ |
 | C55 | 13 (33) | ✅ |
 | C67 | 14 (34) | ✅ |
 | 11 Pro | 13 (33) | ✅ |
 | 12 Pro | 14 (34) | ✅ |
+
 Root caveat: unlock (in-depth test) availability varies by model/region.
 
 ### OnePlus — 4/4
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Nord CE 3 | 13 (33) | ✅ |
 | Nord 4 | 14 (34) | ✅ |
 | OnePlus 12 | 14 (34) | ✅ |
 | OnePlus 13 | 15 (35) | ✅ |
+
 Root caveat: generally unlock-friendly; carrier variants may differ.
 
 ### Google Pixel — 5/5
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Pixel 6 | 12 (31) | ✅ |
 | Pixel 7 | 13 (33) | ✅ |
 | Pixel 8 | 14 (34) | ✅ |
 | Pixel 9 | 14 (34) | ✅ |
 | Pixel 10 | 16 (36) | ✅ (listed by user; verdict by its Android version) |
+
 Root caveat: easiest Magisk ecosystem; carrier-locked Pixels may block unlock.
 
 ### Huawei — 4/4
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | P30 | 9 (28) | ✅ (has GMS) |
 | P40 | 10 (29) | ✅ (no GMS — app needs none) |
 | Pura 70 | EMUI 14.2 (approx, Android-based ≥12) | ✅ approx |
 | Nova 12 | EMUI 14 (approx, Android-based ≥12) | ✅ approx |
+
 Root caveat: Huawei stopped providing bootloader unlock codes; most units
 cannot be rooted — app installs and non-root features work; sideload APK
 directly (no Play Store needed). HarmonyOS NEXT (non-Android) devices would
 NOT be compatible — none of the listed models ship it globally.
 
 ### Motorola — 3/3
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Moto G54 | 13 (33) | ✅ |
 | Moto G84 | 13 (33) | ✅ |
 | Edge 50 | 14 (34) | ✅ |
+
 Root caveat: official unlock for many models; carrier variants excluded.
 
 ### Nokia — 3/3
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | G42 | 13 (33) | ✅ |
 | G60 | 12 (31) | ✅ |
 | C32 | 13 (33) | ✅ |
+
 Root caveat: HMD generally does not offer official unlock.
 
 ### Tecno — 4/4
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Spark 20 | 13 (33) | ✅ |
 | Spark 30 | 14 (34) | ✅ |
 | Camon 30 | 14 (34) | ✅ |
 | Phantom (series, generic) | 12+ (31+) approx | ✅ approx — specific model needed for exact API |
+
 Root caveat: unlock support varies; MediaTek-based models differ from Unisoc.
 
 ### Infinix — 4/4
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Hot 40 | 13 (33) | ✅ |
 | Hot 50 | 14 (34) | ✅ |
 | Note 40 | 14 (34) | ✅ |
 | Zero 40 | 14 (34) | ✅ |
+
 Root caveat: unlock support varies by model.
 
 ### Honor — 4/4
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | X7b | 13 (33) | ✅ |
 | X9b | 13 (33) | ✅ |
 | Honor 200 | 14 (34) | ✅ |
 | Magic 6 | 14 (34) | ✅ |
+
 Root caveat: Honor unlock availability limited; global models include GMS,
 app does not require it.
 
 ### Sony — 3/3
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Xperia 1 | 9 (28) | ✅ |
 | Xperia 5 | 9 (28) | ✅ |
 | Xperia 10 | 9 (28) | ✅ |
+
 Root caveat: official unlock for many Xperia models (DRM keys lost on older
 models); carrier variants may be locked. Newer Xperia 1/5/10 generations
 ship newer Android — also compatible.
 
 ### ASUS — 2/2
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | ROG Phone (series, generic) | 8.1 (27) first gen → newer | ✅ approx — every ROG Phone generation ≥ API 27 |
 | Zenfone (series, generic) | 8.0 (26) Zenfone 5 era → newer | ✅ approx — Zenfone 5 and later meet minSdk; pre-2018 Zenfones (Android ≤7) would NOT |
+
 Root caveat: ASUS unlock tool availability has varied over time.
 
 ### Nothing — 3/3
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | Phone (1) | 12 (31) | ✅ |
 | Phone (2) | 13 (33) | ✅ |
 | Phone (3) | 15 (35) | ✅ (listed by user; verdict by its Android version) |
+
 Root caveat: generally unlock-friendly.
 
 ### Apple — 0/7 NOT SUPPORTED
+
+| Model | Launch Android (API) | Verdict |
+|---|---|---|
 | iPhone 11, 12, 13, 14, 15, 16, 17 | iOS | ❌ NOT SUPPORTED — iOS cannot install APK files; no iOS version of this app exists. Jailbreaking is out of scope. |
 
 ## 4. What was NOT tested (honest limits)
