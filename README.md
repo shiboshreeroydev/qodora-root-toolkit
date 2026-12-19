@@ -1,4 +1,6 @@
-# Qodora Root Toolkit v1.1.0 — Universal Phone Support
+# Qodora Root Toolkit v1.1.1 — Universal Phone Support
+
+![Qodora Root Toolkit](logo/banner-1280x640.png)
 
 **Developed by Shiboshree Roy — Qodora Software Solution Service Ltd.**
 Package: `com.qodora.roottoolkit` · Min Android 8.0 (API 26) · Target Android 14 (API 34)
@@ -92,6 +94,14 @@ features work everywhere; root features need the phone to be already rooted.
 
 ## Changelog
 
+### v1.1.1 — Professional logo (versionCode 3)
+- New professional launcher logo: teal/cyan shield + terminal `>_` prompt +
+  root-branch accent on deep navy, readable at small sizes, no cropped text.
+  Master artwork in `logo/` (1024px logo + 1280×640 banner, generator script
+  `logo/make_logo.py`).
+- Same signing key as v1.1.0 — installs as an in-place update over v1.1.0.
+- No feature changes.
+
 ### v1.1.0 — Universal Phone Support (versionCode 2)
 - New **Phone Support** tab: this-device detection + SUPPORTED verdict, full
   supported-brand/model list, brand notes (Knox, unlock availability, no-GMS),
@@ -115,7 +125,7 @@ features work everywhere; root features need the phone to be already rooted.
 
 ## Install (English)
 
-1. Copy `QodoraRootToolkit-1.1.0.apk` to your phone.
+1. Copy `QodoraRootToolkit-1.1.1.apk` to your phone.
 2. Tap it. Android will ask to **allow install from unknown sources** for your
    file manager/browser — allow it (normal for sideloaded APKs).
 3. Play Protect may warn because the APK is **debug-signed** (not from Play Store).
@@ -125,7 +135,7 @@ features work everywhere; root features need the phone to be already rooted.
 
 ## ইনস্টল গাইড (বাংলা, সংক্ষেপে)
 
-1. `QodoraRootToolkit-1.1.0.apk` ফাইলটি নিজের ফোনে কপি করুন।
+1. `QodoraRootToolkit-1.1.1.apk` ফাইলটি নিজের ফোনে কপি করুন।
 2. ফাইলে ট্যাপ করুন। **Unknown sources** থেকে ইনস্টলের অনুমতি চাইলে অনুমতি দিন
    (Play Store-এর বাইরের APK-তে এটা স্বাভাবিক)।
 3. APKটি debug-signed, তাই Play Protect সতর্কতা দেখাতে পারে —
