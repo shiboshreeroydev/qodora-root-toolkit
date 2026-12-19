@@ -11,7 +11,7 @@ ANDROID_SDK="${ANDROID_SDK:-$HOME/workspace/tools/android-sdk}"
 BT="$ANDROID_SDK/build-tools/34.0.0"
 ANDROID_JAR="$ANDROID_SDK/platforms/android-34/android.jar"
 OUT_DIR="${OUT_DIR:-$HOME/workspace/your_files/qodora-root-toolkit}"
-APK_NAME="QodoraRootToolkit-1.0.0.apk"
+APK_NAME="QodoraRootToolkit-1.1.0.apk"
 
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$BT:$PATH"
@@ -31,7 +31,7 @@ echo "== aapt2 link =="
 "$BT/aapt2" link -I "$ANDROID_JAR" \
   --manifest AndroidManifest.xml \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 1 --version-name 1.0.0 \
+  --version-code 2 --version-name 1.1.0 \
   -o build/unsigned.apk build/compiled.zip
 
 echo "== javac =="
@@ -56,7 +56,10 @@ echo "== zipalign =="
 "$BT/zipalign" -f 4 build/with-dex.apk build/aligned.apk
 
 echo "== sign (debug keystore, generated if absent) =="
-KS="build/debug.keystore"
+# Persist the keystore OUTSIDE build/ (build/ is wiped each run) so every
+# release keeps the SAME signer and upgrades install over the previous version.
+KS="${KEYSTORE:-$HOME/workspace/tools/qodora-root-toolkit-debug.keystore}"
+mkdir -p "$(dirname "$KS")"
 if [ ! -f "$KS" ]; then
   "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KS" -storepass android \
     -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
